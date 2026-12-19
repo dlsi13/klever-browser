@@ -41,4 +41,7 @@ body:not(.mounted) #vcol{transition:none}
 .tab .tabClose{opacity:0;margin-left:auto;transform:scale(.7);transition:opacity .18s var(--ease),transform .18s var(--ease),background .15s}
 .tab:hover .tabClose,.tab .tabClose:focus-visible{opacity:1;transform:none}
 .tab .tabClose:hover{background:#ffffff14;color:white}
-.iconTabs #tabs .tab .tabClose{display:none}
+.iconTabs #tabs .tab .tabClose{display:none}/* Top strip: only the empty gap after the tabs drags the window. A drag area full of tabs and buttons
+   is recomputed by Windows on every change and stalls the window (see the column header above). */
+#strip{app-region:no-drag}
+#drag{app-region:drag}

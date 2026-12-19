@@ -248,7 +248,7 @@ sealed partial class Browser
             await Wait(()=>tabs.All(t=>t.Group==""));
             log.Add("Picked tabs OK");
             // New tab latency: ms from a click on "+" to the tab list arriving from C#, then to a painted frame.
-            // A drag region over a busy toolbar once stalled the window for up to 375 ms in the column.
+            // A drag region full of tabs and buttons once stalled the window: up to 375 ms in the column, ~100 ms on top.
             const string clicker = "window.__r=null;(async()=>{const r=[];for(let i=0;i<8;i++){const before=state.tabs.length;let arrived=0;const hear=e=>{if(!arrived&&e.data.tabs&&e.data.tabs.length>before)arrived=performance.now()};chrome.webview.addEventListener('message',hear);const t0=performance.now();document.querySelector('#addTab').click();await new Promise(res=>{const tick=()=>state.tabs.length>before?requestAnimationFrame(()=>requestAnimationFrame(res)):requestAnimationFrame(tick);tick()});chrome.webview.removeEventListener('message',hear);r.push([Math.round(arrived-t0),Math.round(performance.now()-t0)]);await new Promise(res=>setTimeout(res,150));}window.__r=JSON.stringify(r)})();0";
             async Task<int> Clicks(string label){
                 SelectTab(tabs[1]);await Task.Delay(400);
@@ -260,11 +260,11 @@ sealed partial class Browser
                 await Task.Delay(300);
                 return JsonSerializer.Deserialize<int[][]>(pairs)!.Max(x=>x[0]);
             }
-            await Clicks("top");
+            int slowestTop=await Clicks("top");
             await Js("document.querySelector('#strip [data-go=vtabs]').click()");await Task.Delay(400);
             int slowest=await Clicks("column");
             await Js("document.querySelector('#vcol [data-go=vtabs]').click()");await Task.Delay(400);
-            if(slowest>200)throw new Exception("New tab reply in the column took "+slowest+" ms");
+            if(Math.Max(slowest,slowestTop)>200)throw new Exception("New tab reply took "+slowestTop+" ms on top, "+slowest+" ms in the column");
             await Js("document.querySelector('.tab.selected').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,button:0}))");
             await Wait(()=>tabs.Count==1);
             log.Add("Sidebar add / remove and double click OK");
