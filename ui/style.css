@@ -1,6 +1,6 @@
 /* Start page and the two frame treatments */
 :root{--accent:color-mix(in srgb,var(--a) 63%,var(--b));--bar:color-mix(in srgb,var(--b) 10%,#101924);--drawer:min(392px,46vw)}
-#rail{background:linear-gradient(170deg,color-mix(in srgb,var(--b) 12%,#0a1422),#0b1726 55%,color-mix(in srgb,var(--a) 9%,#07111f))}
+#rail,#vcol{background:linear-gradient(170deg,color-mix(in srgb,var(--b) 12%,#0a1422),#0b1726 55%,color-mix(in srgb,var(--a) 9%,#07111f))}
 #strip{background:linear-gradient(108deg,color-mix(in srgb,var(--b) 10%,#0a1421),#091324 78%,color-mix(in srgb,var(--a) 8%,#081422))}
 #wall img{width:100%;height:100%;object-fit:cover;display:block}
 #shade{background:linear-gradient(#02143216,transparent 58%,#01091c85),radial-gradient(ellipse at 50% 48%,#03132955,transparent 54%),rgba(6,15,32,var(--dimness))}
@@ -84,7 +84,7 @@ body:has(aside:not([hidden])) #center{left:calc(50% - var(--drawer)/2);width:min
 body:has(aside:not([hidden])) #themeBtn{visibility:hidden}
 /* Game */
 .game{--bar:#090912;--ink:#06070b;--line:#ffffff1a;--cut:polygon(0 10px,10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);--edge:color-mix(in srgb,var(--a) 56%,#09101a);--flare:color-mix(in srgb,var(--a) calc(var(--glow)*70%),transparent)}
-.game #rail,.game #strip{background:#07070e}
+.game #rail,.game #vcol,.game #strip{background:#07070e}
 .game #rail{border-right:1px solid var(--edge)}
 .game #rail:after{content:"";position:absolute;right:-1px;top:0;width:1px;height:100%;background:var(--grad)}
 .game .switcher button[aria-pressed=true]{

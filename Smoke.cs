@@ -178,7 +178,7 @@ sealed partial class Browser
             await Js("document.querySelector('#panelClose').click();document.querySelector('#addTab').click()");
             await Wait(()=>tabs.Count==2);
             await Task.Delay(180);
-            if(await Js("!!document.querySelector('.tab [data-act=close]')")!="false")throw new Exception("Close button");
+            if(await Js("!!document.querySelector('#strip .tab [data-act=close]')")!="true")throw new Exception("Close button");
             await Js("document.querySelector('#strip [data-go=vtabs]').click()");
             await Task.Delay(320);
             if(await Js("!!document.querySelector('#vcol #tabs .tab [data-act=close]')")!="true")throw new Exception("Vertical tabs");
@@ -190,7 +190,7 @@ sealed partial class Browser
             await Preview("vtabs-folded");
             await Js("document.querySelector('#vcol [data-go=vfold]').click();document.querySelector('#vcol [data-go=vtabs]').click()");
             await Task.Delay(320);
-            if(await Js("!!document.querySelector('#strip #tabs')&&!document.querySelector('.tab [data-act=close]')")!="true")throw new Exception("Tabs back on top");
+            if(await Js("!!document.querySelector('#strip #tabs .tab [data-act=close]')")!="true")throw new Exception("Tabs back on top");
             log.Add("Vertical tabs OK");
             await Js("document.querySelector('.tab.selected').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,button:0}))");
             await Wait(()=>tabs.Count==1);

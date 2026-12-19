@@ -177,7 +177,7 @@ function redraw(){
   if(b.title!==hint)b.title=hint;
   const glyph=t.busy?'<i class="spin">'+icon("refresh")+'</i>':t.url?(icons.get(t.id)||siteGlyph(t)):logo;
   const audio=t.audio||t.muted?'<button data-act="mute" title="Звук вкладки">'+icon(t.muted?"mute":"audio")+'</button>':"";
-  const html=glyph+'<span>'+esc(title)+'</span>'+audio+(p.vtabs?'<button class="vclose" data-act="close" title="Закрыть вкладку">'+icon("x")+'</button>':"");
+  const html=glyph+'<span>'+esc(title)+'</span>'+audio+'<button class="tabClose" data-act="close" title="Закрыть вкладку · Ctrl+W">'+icon("x")+'</button>';
   if(b.markup!==html){b.innerHTML=html;b.markup=html}
  }
  if(prevId!==tab.id){

@@ -2,8 +2,9 @@
 // Vertical tabs. The existing tab list, the "+" button and the window keys are moved,
 // not copied, so every handler in ui.js keeps working in both layouts.
 Object.assign(paths,{
- vtabs:"M5 3.5H19Q21 3.5 21 5.5V18.5Q21 20.5 19 20.5H5Q3 20.5 3 18.5V5.5Q3 3.5 5 3.5ZM9.5 4V20M5.5 8H7M5.5 11.5H7M5.5 15H7",
- htabs:"M5 3.5H19Q21 3.5 21 5.5V18.5Q21 20.5 19 20.5H5Q3 20.5 3 18.5V5.5Q3 3.5 5 3.5ZM3.5 9H20.5M6.5 6.3H8.5M11 6.3H13",
+ // Window with the tab bar on the left / on top; the arrow shows where the tabs will go.
+ vtabs:"M5 3.5H19Q21 3.5 21 5.5V18.5Q21 20.5 19 20.5H5Q3 20.5 3 18.5V5.5Q3 3.5 5 3.5ZM8.5 4V20M18 12H12.5M15 9.5 12.5 12 15 14.5",
+ htabs:"M5 3.5H19Q21 3.5 21 5.5V18.5Q21 20.5 19 20.5H5Q3 20.5 3 18.5V5.5Q3 3.5 5 3.5ZM3.5 8.5H20.5M12 18V12M9.5 14.5 12 12 14.5 14.5",
  fold:"M11 6 5 12 11 18M19 6 13 12 19 18",
  unfold:"M13 6 19 12 13 18M5 6 11 12 5 18"
 });
@@ -23,9 +24,6 @@ function placeTabs(){
    $("#strip").append(keys);
   }
   fitKey="";
-  // The close button exists only in the column: drop cached markup so redraw rebuilds every tab.
-  for(const b of list.children)b.snapshot=b.markup=null;
-  if(state.tabs)redraw();
   requestAnimationFrame(()=>{fitTabs();refreshEdges(true);$(".tab.selected")?.scrollIntoView({block:"nearest",inline:"nearest"})});
  }
  const fold=$("#vcol [data-go=vfold]"),wide=p.vtabsWide!==false,glyph=wide?"fold":"unfold";

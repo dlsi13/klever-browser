@@ -2,7 +2,7 @@
 :root{--ease:cubic-bezier(.18,.8,.24,1)}
 body[data-theme=dusk]:not(.game){--bar:#122337}
 body[data-theme=dusk]:not(.game) #strip{background:linear-gradient(115deg,#102338,#0b172b)}
-body[data-theme=dusk]:not(.game) #rail{background:linear-gradient(172deg,#102338,#08172b 66%,#212032)}
+body[data-theme=dusk]:not(.game) :is(#rail,#vcol){background:linear-gradient(172deg,#102338,#08172b 66%,#212032)}
 body[data-theme=dusk] aside{background:linear-gradient(145deg,#13253a,#0c1421 68%)}
 body.game[data-theme=dusk] aside{background:linear-gradient(145deg,#131524,#090a11)}
 body[data-theme=dusk]:not(.game) .tab.selected{background:linear-gradient(113deg,#49353d,#223449);box-shadow:inset 0 0 0 1px #ffc5a32b}
