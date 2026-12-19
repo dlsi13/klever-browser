@@ -56,14 +56,16 @@ sealed partial class Browser
                 end.commit, cpuMs=Math.Round(end.cpu-start.cpu,2), wallMs=timer.ElapsedMilliseconds });
         }
         // --tabs=N measures a larger session; the default keeps the original twelve-tab run.
+        // --url=http://127.0.0.1:PORT/ loads pages from a real local server instead of the built-in test host.
+        string site=Environment.GetCommandLineArgs().FirstOrDefault(a=>a.StartsWith("--url="))?[6..] ?? "https://perf.test/";
         int count=Environment.GetCommandLineArgs().Select(a=>a.StartsWith("--tabs=")&&int.TryParse(a[7..],out int n)?n:0).FirstOrDefault(n=>n>0,12);
         try {
             await Record("home");
             var opening=Stopwatch.StartNew();
             for(int i=0;i<count;i++)
             {
-                if(i==0)Navigate(selected,"https://perf.test/0");
-                else NewTab("https://perf.test/"+i);
+                if(i==0)Navigate(selected,site+"0");
+                else NewTab(site+i);
                 for(int j=0;j<120 && (selected.Busy||!selected.Title.Contains("Test"));j++)await Task.Delay(50);
                 if(selected.Busy || selected.View==null || !selected.Title.Contains("Test"))throw new Exception($"Test page failed {i} {selected.Url} {selected.Title} busy {selected.Busy} {selected.View?.CoreWebView2?.Source} {shieldError}");
                 if(i==0){opening.Stop();await Record("one");opening.Start();}
