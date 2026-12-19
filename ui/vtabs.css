@@ -4,7 +4,7 @@ body.vtabs{--tabs:0px;--vcol:244px;--top:var(--tools)}
 body.vtabs.vfold{--vcol:58px}
 header,main{left:calc(var(--rail) + var(--vcol))}
 #vcol{position:absolute;top:0;bottom:0;left:var(--rail);width:var(--vcol);z-index:1;display:none;flex-direction:column;overflow:hidden;
- background:linear-gradient(172deg,color-mix(in srgb,var(--a) 4%,#0c121b),#0b1019 55%,color-mix(in srgb,var(--b) 6%,#0a1019));border-right:1px solid var(--line)}
+ background:var(--bar);border-right:1px solid var(--line)}
 .vtabs #vcol{display:flex}
 .mounted #vcol{transition:left .24s cubic-bezier(.32,0,.18,1),width .24s cubic-bezier(.32,0,.18,1)}
 body:not(.mounted) #vcol{transition:none}
