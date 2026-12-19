@@ -1,0 +1,43 @@
+/* Vertical tabs: the tab list moves into a column between the rail and the page. */
+:root{--vcol:0px}
+body.vtabs{--tabs:0px;--vcol:244px;--top:var(--tools)}
+body.vtabs.vfold{--vcol:58px}
+header,main{left:calc(var(--rail) + var(--vcol))}
+#vcol{position:absolute;top:0;bottom:0;left:var(--rail);width:var(--vcol);z-index:1;display:none;flex-direction:column;overflow:hidden;
+ background:linear-gradient(172deg,color-mix(in srgb,var(--a) 4%,#0c121b),#0b1019 55%,color-mix(in srgb,var(--b) 6%,#0a1019));border-right:1px solid var(--line)}
+.vtabs #vcol{display:flex}
+.mounted #vcol{transition:left .24s cubic-bezier(.32,0,.18,1),width .24s cubic-bezier(.32,0,.18,1)}
+body:not(.mounted) #vcol{transition:none}
+.vtabs #strip{display:none}
+.vhead{flex:none;height:var(--tools);display:flex;align-items:center;gap:2px;padding:0 9px;border-bottom:1px solid var(--line);app-region:drag}
+.vhead button{app-region:no-drag;min-width:34px}
+.vhead svg{width:18px;height:18px}
+.vtabs #tools{app-region:drag}
+.vtabs #tools>*{app-region:no-drag}
+.vtabs #tools .sys{height:var(--tools)}
+.vtabs #tools #windowKeys{margin-right:-10px;display:flex;align-self:stretch}
+.vtabs #tabs{flex:0 1 auto;flex-direction:column;align-items:stretch;gap:3px;padding:9px 9px 3px;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain}
+.vtabs #tabs .tab{flex:none;width:auto;min-width:0;height:38px;padding:0 4px 0 11px;gap:10px}
+.vtabs #tabs .tab.selected:before{content:"";position:absolute;left:0;top:10px;width:3px;height:18px;background:var(--grad);border-radius:0 5px 5px 0;box-shadow:0 0 12px var(--accent)}
+.vtabs .tab.new{animation-name:enterRow}
+@keyframes enterRow{from{opacity:.15;transform:translateY(-8px) scale(.97)}}
+.vclose{display:none!important}
+.vtabs .vclose{display:inline-flex!important;opacity:0}
+.vtabs .tab:hover .vclose,.vtabs .tab.selected .vclose,.vtabs .vclose:focus-visible{opacity:1}
+.vtabs .vclose:hover{background:#ffffff14}
+.vtabs #addTab{flex:none;width:auto;margin:2px 9px 9px;height:38px;background:none;border-color:transparent;justify-content:flex-start;gap:10px;padding:0 11px;color:var(--dim);border-radius:10px;font-size:13px}
+.vtabs #addTab svg{width:16px;height:16px;color:var(--accent)}
+.vtabs #addTab:hover{background:#ffffff09;color:white}
+#addTab .vlabel{display:none}
+.vtabs #addTab .vlabel{display:inline}
+.vtabs.vfold .vhead{justify-content:center;padding:0}
+.vtabs.vfold .vhead [data-go=vtabs]{display:none}
+.vtabs.vfold #tabs .tab{justify-content:center;padding:0;gap:0}
+.vtabs.vfold #tabs .tab>span,.vtabs.vfold .vclose,.vtabs.vfold #tabs .tab>button{display:none!important}
+.vtabs.vfold #tabs .tab>svg,.vtabs.vfold #tabs .tab>img{width:19px;height:19px}
+.vtabs.vfold #addTab{justify-content:center;padding:0}
+.vtabs.vfold #addTab .vlabel{display:none}
+.game #vcol{background:#07070e}
+.full #vcol{display:none}
+.full header,.full main{left:0}
+#strip [data-go=vtabs]{min-width:32px;height:30px;padding:0;margin-right:4px}

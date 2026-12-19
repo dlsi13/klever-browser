@@ -4,6 +4,7 @@
 let fitKey="";
 function fitTabs(){
  const strip=$("#strip"),list=$("#tabs"),count=list.childElementCount;
+ if(p.vtabs){document.body.classList.remove("iconTabs");return}
  const key=strip.clientWidth+"/"+count;
  if(key===fitKey||!count||!strip.clientWidth)return;
  fitKey=key;
@@ -12,7 +13,7 @@ function fitTabs(){
   return el.offsetWidth+parseFloat(style.marginLeft)+parseFloat(style.marginRight);
  };
  const available=strip.clientWidth-parseFloat(getComputedStyle(strip).paddingLeft)-
-  width($("#windowKeys"))-width($("#addTab"))-parseFloat(getComputedStyle($("#drag")).minWidth);
+  width($("#windowKeys"))-width($("#addTab"))-width($("#strip [data-go=vtabs]"))-parseFloat(getComputedStyle($("#drag")).minWidth);
  const icons=(available-4*(count-1))/count<109;
  document.body.classList.toggle("iconTabs",icons);
  if(icons)requestAnimationFrame(()=>{

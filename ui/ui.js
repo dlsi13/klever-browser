@@ -45,7 +45,7 @@ const defaults={
  widget:"time",clockSkin:"theme",clockAnim:"rise",focusMinutes:25,note:"",zone:"Europe/Moscow",tileForm:"soft",
  clockType:"glass",clockSize:100,clockAlpha:52,clockDate:true,seconds:false,
  tileSize:56,labels:false,logo:true,opacity:60,glow:55,align:"center",shape:"soft",font:"manrope",hour12:false,eco:false,
- remember:true,restore:false,sleep:5,bookmarks:[],
+ remember:true,restore:false,sleep:5,bookmarks:[],vtabs:false,vtabsWide:true,
  tiles:[["YouTube","https://www.youtube.com/"],["VK","https://vk.com/"],["Telegram","https://web.telegram.org/"],["GitHub","https://github.com/"],["Яндекс","https://ya.ru/"]].map(([title,url])=>({title,url}))
 };
 let p=structuredClone(defaults), state={}, tab={}, visits=[], panel="", timer, dragId, prevId, editing=-1, wallpaper=false;
@@ -177,7 +177,7 @@ function redraw(){
   if(b.title!==hint)b.title=hint;
   const glyph=t.busy?'<i class="spin">'+icon("refresh")+'</i>':t.url?(icons.get(t.id)||siteGlyph(t)):logo;
   const audio=t.audio||t.muted?'<button data-act="mute" title="Звук вкладки">'+icon(t.muted?"mute":"audio")+'</button>':"";
-  const html=glyph+'<span>'+esc(title)+'</span>'+audio;
+  const html=glyph+'<span>'+esc(title)+'</span>'+audio+(p.vtabs?'<button class="vclose" data-act="close" title="Закрыть вкладку">'+icon("x")+'</button>':"");
   if(b.markup!==html){b.innerHTML=html;b.markup=html}
  }
  if(prevId!==tab.id){
@@ -185,7 +185,7 @@ function redraw(){
   if(!tab.url)clock(true);
   if(state.tabs.length>3)requestAnimationFrame(()=>{
    const current=$("#tab"+tab.id);
-   if(current && list.scrollWidth>list.clientWidth)current.scrollIntoView({block:"nearest",inline:"nearest"});
+   if(current && (list.scrollWidth>list.clientWidth||list.scrollHeight>list.clientHeight))current.scrollIntoView({block:"nearest",inline:"nearest"});
   });
   address.blur();search.value="";prevId=tab.id;
  }
@@ -297,6 +297,8 @@ function action(cmd){
  case "game":switchMode(!p.game);return;
  case "pickWallpaper":case "resetWallpaper":send(cmd);return;
  case "sidebar":p.sidebar=!p.sidebar;appearance();save();return;
+ case "vtabs":p.vtabs=!p.vtabs;appearance();save();if(panel==="theme")renderStyle();return;
+ case "vfold":p.vtabsWide=p.vtabsWide===false;appearance();save();return;
  case "bookmark":bookmark();return;
  case "home":show("");if(tab.url)send("new");else search.focus();return;
  case "saveTile":{

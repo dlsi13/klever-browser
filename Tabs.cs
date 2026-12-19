@@ -226,6 +226,7 @@ sealed partial class Browser
                 Keys.Control | Keys.J => () => Ui("downloads"),
                 Keys.Control | Keys.Oemcomma => () => Ui("settings"),
                 Keys.Control | Keys.Shift | Keys.G => () => Ui("game"),
+                Keys.Control | Keys.Shift | Keys.Oemcomma => () => Ui("vtabs"),
                 Keys.F11 => () => Fullscreen(!full),
                 Keys.Escape when full => () => Fullscreen(false),
                 Keys.Alt | Keys.Home => () => NewTab(),

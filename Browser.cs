@@ -1,4 +1,4 @@
-using Microsoft.Web.WebView2.Core;
+﻿using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Text.Json;
 using System.Runtime.InteropServices;
@@ -99,13 +99,13 @@ sealed partial class Browser : Form
             part.CopyTo(page);
         }
         Write(template[..head]);
-        foreach(string name in new[]{"ui","style","chrome","sites","design","widgets"}){
+        foreach(string name in new[]{"ui","style","chrome","sites","design","widgets","vtabs"}){
             Append(name+".css");
             page.WriteByte(10);
         }
         Write(template[(head+style.Length)..body]);
         Write($"<script nonce=\"{nonce}\">");
-        foreach(string name in new[]{"ui","chrome","sites","design","widgets","style"}){
+        foreach(string name in new[]{"ui","chrome","sites","design","widgets","vtabs","style"}){
             Append(name+".js");
             page.Write("\n;\n"u8);
         }

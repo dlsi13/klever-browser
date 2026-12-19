@@ -60,8 +60,10 @@ function appearance(){
  for(const [key,value] of Object.entries(values)){
   if(style.getPropertyValue("--"+key)!==String(value))style.setProperty("--"+key,value);
  }
- for(const [k,v] of Object.entries({compact:p.compact,norail:!p.sidebar,gradient:scene==="gradient",still:!p.motion||p.eco,game:p.game,eco:p.eco,plain:!p.labels}))
+ for(const [k,v] of Object.entries({compact:p.compact,norail:!p.sidebar,gradient:scene==="gradient",still:!p.motion||p.eco,game:p.game,eco:p.eco,plain:!p.labels,
+  vtabs:!!p.vtabs,vfold:!!p.vtabs&&p.vtabsWide===false}))
   body.classList.toggle(k,v);
+ placeTabs();
  body.dataset.align=p.align;
  body.dataset.shape=p.shape;
  body.dataset.font=p.font;
@@ -117,7 +119,7 @@ function renderStyle(){
    select("align","Блок поиска",{up:"Выше",center:"По центру",down:"Ниже"})+
    toggle("logo","Логотип и название")+toggle("links","Быстрые ссылки")+toggle("labels","Подписи плиток")+
    menu("clockStyle","history","Настроить виджеты")+toggle("compact","Компактные панели")+
-   toggle("sidebar","Боковая панель")+toggle("motion","Анимации")+toggle("eco","Лёгкий интерфейс")+
+   toggle("sidebar","Боковая панель")+toggle("vtabs","Вертикальные вкладки")+toggle("motion","Анимации")+toggle("eco","Лёгкий интерфейс")+
    '<button class="secondary" data-style="reset">Сбросить оформление</button>';
  }
  if(p.eco)html+='<p class="muted">Включён лёгкий интерфейс. Анимации, размытие и свечение отключены.</p>';
@@ -147,7 +149,7 @@ function styleClick(d){
   p.outlines={};p.tabForm=p.buttonForm="cut";p.welcome=true;
   delete p.dayTabs;delete p.dayButtons;
   for(const key of ["linkPalette","tileForm","widget","clockSkin","clockAnim","focusMinutes","zone"])p[key]=defaults[key];
-  for(const key of ["theme","a","b","customColors","scene","game","dim","clock","links","sidebar","compact","motion","tileSize","labels","logo","opacity","glow","align","shape","font","hour12","eco"])p[key]=defaults[key];
+  for(const key of ["theme","a","b","customColors","scene","game","dim","clock","links","sidebar","vtabs","vtabsWide","compact","motion","tileSize","labels","logo","opacity","glow","align","shape","font","hour12","eco"])p[key]=defaults[key];
   for(const key of ["clockType","clockSize","clockAlpha","clockDate","seconds"])p[key]=defaults[key];
   section="themes";content.scrollTop=0;
  }else return false;
