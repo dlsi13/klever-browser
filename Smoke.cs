@@ -197,6 +197,42 @@ sealed partial class Browser
             await Task.Delay(320);
             if(await Js("!!document.querySelector('#strip #tabs .tab [data-act=close]')")!="true")throw new Exception("Tabs back on top");
             log.Add("Vertical tabs OK");
+            // Right-click menu and tab groups: duplicate, group, fold, close the group.
+            const string rightClick="dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:160,clientY:24}))";
+            await Js("document.querySelector('.tab.selected')."+rightClick);
+            await Js("document.querySelector('#ctx [data-tab=duplicate]').click()");
+            await Wait(()=>tabs.Count==3);
+            await Js("document.querySelector('.tab.selected')."+rightClick);
+            await Js("document.querySelector('#ctx [data-tab=groupNew]').click()");
+            await Wait(()=>tabs.Count(t=>t.Group!="")==1);
+            await Task.Delay(250);
+            await Js("const n=document.querySelector('#ctx .gname');n.value='Работа';n.dispatchEvent(new Event('input',{bubbles:true}))");
+            await Preview("group-menu");
+            await Js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+            await Task.Delay(200);
+            if(await Js("document.querySelector('#tabs .gchip span').textContent==='Работа'&&document.querySelectorAll('#tabs .tab.grouped').length===1&&document.querySelector('#ctx').hidden")!="true")
+                throw new Exception("Tab group label");
+            await Preview("groups");
+            await Js("document.querySelector('#tabs .gchip').click()");
+            if(await Js("document.querySelector('#tabs .gchip').getAttribute('aria-expanded')")!="\"false\"")throw new Exception("Fold tab group");
+            await Js("document.querySelector('#tabs .gchip')."+rightClick);
+            await Js("document.querySelector('#ctx [data-group=groupClose]').click()");
+            await Wait(()=>tabs.Count==2);
+            if(await Js("!document.querySelector('#tabs .gchip')")!="true")throw new Exception("Closed tab group");
+            log.Add("Tab menu and groups OK");
+            // Over a site the menu must stay visible: the page is swapped for its picture while the menu is open.
+            Navigate(selected,"https://perf.test/menu");
+            for(int j=0;j<100&&(selected.Busy||!selected.Title.Contains("Test"));j++)await Task.Delay(60);
+            await Task.Delay(300);
+            await Js("document.querySelector('.tab.selected')."+rightClick);
+            for(int j=0;j<40&&selected.View!.Visible;j++)await Task.Delay(50);
+            if(selected.View!.Visible||await Js("!document.querySelector('#still').hidden&&!document.querySelector('#ctx').hidden")!="true")
+                throw new Exception("Menu over a site");
+            await Preview("menu-over-page");
+            await Js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+            for(int j=0;j<40&&!selected.View!.Visible;j++)await Task.Delay(50);
+            if(!selected.View!.Visible)throw new Exception("Page back after menu");
+            log.Add("Menu over a site OK");
             await Js("document.querySelector('.tab.selected').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,button:0}))");
             await Wait(()=>tabs.Count==1);
             log.Add("Sidebar add / remove and double click OK");

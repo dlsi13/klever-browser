@@ -45,7 +45,7 @@ const defaults={
  widget:"time",clockSkin:"theme",clockAnim:"rise",focusMinutes:25,note:"",zone:"Europe/Moscow",tileForm:"soft",
  clockType:"glass",clockSize:100,clockAlpha:52,clockDate:true,seconds:false,
  tileSize:56,labels:false,logo:true,opacity:60,glow:55,align:"center",shape:"soft",font:"manrope",hour12:false,eco:false,
- remember:true,restore:false,sleep:5,bookmarks:[],vtabs:false,vtabsWide:true,
+ remember:true,restore:false,sleep:5,bookmarks:[],vtabs:false,vtabsWide:true,tabGroups:{},
  tiles:[["YouTube","https://www.youtube.com/"],["VK","https://vk.com/"],["Telegram","https://web.telegram.org/"],["GitHub","https://github.com/"],["Яндекс","https://ya.ru/"]].map(([title,url])=>({title,url}))
 };
 let p=structuredClone(defaults), state={}, tab={}, visits=[], panel="", timer, dragId, prevId, editing=-1, wallpaper=false;
@@ -161,6 +161,7 @@ function redraw(){
    b.ondragover=e=>e.preventDefault();
    b.ondrop=e=>{e.preventDefault();if(dragId)send("move",[dragId,t.id])};
    b.onauxclick=e=>{if(e.button===1)send("close",t.id)};
+   b.oncontextmenu=e=>{e.preventDefault();tabMenu(t.id,e.clientX,e.clientY)};
    b.ondblclick=e=>{if(e.button===0&&!e.target.closest("button")){e.preventDefault();send("close",t.id)}};
    b.setAttribute("role","tab");b.tabIndex=0;
    b.onkeydown=e=>{if(e.target===b&&e.key==="Enter")send("select",t.id)};
@@ -186,6 +187,7 @@ function redraw(){
   const html=glyph+'<span>'+esc(title)+'</span>'+audio+'<button class="tabClose" data-act="close" title="Закрыть вкладку · Ctrl+W">'+icon("x")+'</button>';
   if(b.markup!==html){b.innerHTML=html;b.markup=html}
  }
+ decorateGroups();
  if(prevId!==tab.id){
   if(panel)show("");
   if(!tab.url)clock(true);

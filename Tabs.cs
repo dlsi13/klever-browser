@@ -27,7 +27,7 @@ sealed partial class Browser
         if (Text != title) Text = title;
         Send(new {
             tabs = tabs.Select(t => new { id = t.Id, title = t.Title, url = t.Url, busy = t.Busy,
-                audio = t.Audio, muted = t.Muted, asleep = t.Asleep, parked = t.Parked, keep = t.Keep }),
+                audio = t.Audio, muted = t.Muted, asleep = t.Asleep, parked = t.Parked, keep = t.Keep, group = t.Group }),
             id = selected.Id, back = selected.Back, forward = selected.Forward,
             zoom = selected.Zoom, reopen = closed.Count > 0, focusNew, measure = test && tabRendered != null
         });
