@@ -12,8 +12,8 @@ body:not(.mounted) #vcol{transition:none}
 .vhead{flex:none;height:var(--tools);display:flex;align-items:center;gap:2px;padding:0 9px;border-bottom:1px solid var(--line);app-region:drag}
 .vhead button{app-region:no-drag;min-width:34px}
 .vhead svg{width:18px;height:18px}
-.vtabs #tools{app-region:drag}
-.vtabs #tools>*{app-region:no-drag}
+/* No drag region on the toolbar: with many controls inside, Windows recomputes it on every change
+   and the window stalls for up to a third of a second. The column header is the drag area. */
 .vtabs #tools .sys{height:var(--tools)}
 .vtabs #tools #windowKeys{margin-right:-10px;display:flex;align-self:stretch}
 .vtabs #tabs{flex:0 1 auto;flex-direction:column;align-items:stretch;gap:3px;padding:9px 9px 3px;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain}
