@@ -184,9 +184,14 @@ sealed partial class Browser
             if(await Js("!!document.querySelector('#vcol #tabs .tab [data-act=close]')")!="true")throw new Exception("Vertical tabs");
             await Preview("vtabs");
             if(await Js("document.querySelector('header').getBoundingClientRect().left>200")!="true")throw new Exception("Page beside vertical tabs");
+            // A sliding panel must resize the page once, not on every animation frame.
+            await Js("window.layoutSends=[];const post=chrome.webview.postMessage.bind(chrome.webview);chrome.webview.postMessage=m=>{if(m.cmd==='layout')layoutSends.push(m.arg[0]);post(m)}");
             await Js("document.querySelector('#vcol [data-go=vfold]').click()");
-            await Task.Delay(320);
+            await Task.Delay(420);
             if(await Js("document.querySelector('#vcol').getBoundingClientRect().width<80")!="true")throw new Exception("Folded vertical tabs");
+            string sends=await Js("JSON.stringify(layoutSends)");
+            log.Add("Layout while folding: "+sends);
+            if(sends.Count(c=>c==',')>1)throw new Exception("Page resized during the slide: "+sends);
             await Preview("vtabs-folded");
             await Js("document.querySelector('#vcol [data-go=vfold]').click();document.querySelector('#vcol [data-go=vtabs]').click()");
             await Task.Delay(320);

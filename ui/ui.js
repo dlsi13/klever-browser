@@ -77,11 +77,17 @@ function layout(){
  if(layoutFrame)return;
  layoutFrame=requestAnimationFrame(()=>{
   layoutFrame=0;
-  const drawer=$("#panel").getBoundingClientRect();
-  const dims=[Math.round($("header").getBoundingClientRect().left),$("header").offsetHeight,
-   drawer.width?Math.max(0,Math.round(innerWidth-drawer.left)):0];
+  // Resizing a heavy site every frame makes panel animations stutter. The page gets one size per move:
+  // the final size first when panels open (they slide into the freed space), and only after the
+  // slide when they close (the page then takes the space once).
+  const header=$("header"),vars=getComputedStyle(header),drawer=$("#panel");
+  const finalLeft=Math.round(parseFloat(vars.getPropertyValue("--rail"))+(parseFloat(vars.getPropertyValue("--vcol"))||0));
+  const moving=header.getAnimations().length>0;
+  const sent=lastLayout?lastLayout.split(",").map(Number):[0,0,0];
+  const left=moving&&finalLeft<sent[0]?sent[0]:finalLeft;
+  // The drawer keeps its width while it slides out and is hidden only at the end.
+  const dims=[left,header.offsetHeight,drawer.hidden?0:drawer.offsetWidth];
   if(String(dims)!==lastLayout){lastLayout=String(dims);send("layout",dims)}
-  if(tab.url&&performance.now()<layoutUntil)layout();
  });
 }
 function save(){send("options",p)}

@@ -37,8 +37,8 @@ body:not(.mounted) #vcol{transition:none}
 .full #vcol{display:none}
 .full header,.full main{left:0}
 #strip [data-go=vtabs]{min-width:32px;height:30px;padding:0;margin-right:4px}
-/* Close button on every tab: appears on hover, always visible on the selected tab. */
-.tab .tabClose{opacity:0;margin-left:auto}
-.tab:hover .tabClose,.tab.selected .tabClose,.tab .tabClose:focus-visible{opacity:1}
+/* Close button on every tab: fades in while the pointer is over the tab. */
+.tab .tabClose{opacity:0;margin-left:auto;transform:scale(.7);transition:opacity .18s var(--ease),transform .18s var(--ease),background .15s}
+.tab:hover .tabClose,.tab .tabClose:focus-visible{opacity:1;transform:none}
 .tab .tabClose:hover{background:#ffffff14;color:white}
 .iconTabs #tabs .tab .tabClose{display:none}
