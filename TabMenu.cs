@@ -58,6 +58,24 @@ sealed partial class Browser
             case "groupClose":
                 foreach (var t in tabs.Where(t => t.Group == arg.GetString()).ToArray()) CloseTab(t);
                 break;
+            case "moveMany":
+                if (Find(arg[1]) is Tab target)
+                {
+                    var moving = arg[0].EnumerateArray().Select(Find).OfType<Tab>().Where(t => t != target).Distinct().ToList();
+                    if (moving.Count == 0) break;
+                    // Same rule as one tab: moving right lands after the target, moving left before it.
+                    bool right = tabs.IndexOf(moving[0]) < tabs.IndexOf(target);
+                    foreach (var t in moving) { tabs.Remove(t); t.Group = target.Group; }
+                    tabs.InsertRange(tabs.IndexOf(target) + (right ? 1 : 0), moving);
+                    Sync(); Dirty();
+                }
+                break;
+            case "groupMany":
+                foreach (var t in arg[0].EnumerateArray().Select(Find).OfType<Tab>().ToArray()) Join(t, arg[1].GetString() ?? "");
+                break;
+            case "closeMany":
+                foreach (var t in arg.EnumerateArray().Select(Find).OfType<Tab>().ToArray()) CloseTab(t);
+                break;
             case "freeze": Freeze(); break;
             case "frozenShown":
                 if (menuOpen && frozen == selected && frozen.View is { } still) still.Hide();

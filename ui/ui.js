@@ -159,7 +159,7 @@ function redraw(){
    b.ondragstart=e=>{dragId=t.id;e.dataTransfer.setData("text/plain",String(t.id))};
    b.ondragend=()=>dragId=null;
    b.ondragover=e=>e.preventDefault();
-   b.ondrop=e=>{e.preventDefault();if(dragId)send("move",[dragId,t.id])};
+   b.ondrop=e=>{e.preventDefault();if(dragId)dropTabs(dragId,t.id)};
    b.onauxclick=e=>{if(e.button===1)send("close",t.id)};
    b.oncontextmenu=e=>{e.preventDefault();tabMenu(t.id,e.clientX,e.clientY)};
    b.ondblclick=e=>{if(e.button===0&&!e.target.closest("button")){e.preventDefault();send("close",t.id)}};
@@ -167,7 +167,8 @@ function redraw(){
    b.onkeydown=e=>{if(e.target===b&&e.key==="Enter")send("select",t.id)};
    b.onclick=e=>{
     if(e.target.closest("button"))send(e.target.closest("button").dataset.act,t.id);
-    else if(e.detail<2){show("");if(t.id!==state.id)send("select",t.id)}
+    else if(e.ctrlKey||e.shiftKey)pickTab(t.id,e.shiftKey);
+    else if(e.detail<2){clearPicks();show("");if(t.id!==state.id)send("select",t.id)}
    };
   }
   if(b!==list.children[i])list.insertBefore(b,list.children[i]||null);

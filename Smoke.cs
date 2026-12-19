@@ -233,6 +233,19 @@ sealed partial class Browser
             for(int j=0;j<40&&!selected.View!.Visible;j++)await Task.Delay(50);
             if(!selected.View!.Visible)throw new Exception("Page back after menu");
             log.Add("Menu over a site OK");
+            // Ctrl+click picks a second tab; the menu then groups both, Escape clears the pick.
+            await Js("document.querySelector('.tab:not(.selected)').dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:true,detail:1}))");
+            if(await Js("document.querySelectorAll('#tabs .tab.picked').length")!="2")throw new Exception("Pick tabs");
+            await Js("document.querySelector('.tab.picked')."+rightClick);
+            await Js("document.querySelector('#ctx [data-many=groupNew]').click()");
+            await Wait(()=>tabs.All(t=>t.Group!="")&&tabs[0].Group==tabs[1].Group);
+            await Task.Delay(200);
+            if(await Js("document.querySelectorAll('#tabs .gchip').length===1&&!document.querySelector('#tabs .tab.picked')")!="true")throw new Exception("Group picked tabs");
+            await Preview("picked-group");
+            await Js("document.querySelector('#tabs .gchip')."+rightClick);
+            await Js("document.querySelector('#ctx [data-group=groupUngroup]').click()");
+            await Wait(()=>tabs.All(t=>t.Group==""));
+            log.Add("Picked tabs OK");
             await Js("document.querySelector('.tab.selected').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,button:0}))");
             await Wait(()=>tabs.Count==1);
             log.Add("Sidebar add / remove and double click OK");
