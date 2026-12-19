@@ -1,4 +1,4 @@
-using Microsoft.Web.WebView2.Core;
+﻿using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Text.Json;
 using System.Runtime.InteropServices;
@@ -99,13 +99,13 @@ sealed partial class Browser : Form
             part.CopyTo(page);
         }
         Write(template[..head]);
-        foreach(string name in new[]{"ui","style","chrome","sites","design","widgets"}){
+        foreach(string name in new[]{"ui","style","chrome","sites","design","widgets","vtabs","groups"}){
             Append(name+".css");
             page.WriteByte(10);
         }
         Write(template[(head+style.Length)..body]);
         Write($"<script nonce=\"{nonce}\">");
-        foreach(string name in new[]{"ui","chrome","sites","design","widgets","style"}){
+        foreach(string name in new[]{"ui","chrome","sites","design","widgets","vtabs","groups","style"}){
             Append(name+".js");
             page.Write("\n;\n"u8);
         }
@@ -206,8 +206,8 @@ sealed partial class Browser : Form
             if (!ready)
             {
                 if (prefs.On("restore"))
-                    foreach (string url in prefs.session)
-                        tabs.Add(new(++next) { Url = Web(url) ? url : "" });
+                    for (int i = 0; i < prefs.session.Count; i++)
+                        tabs.Add(new(++next) { Url = Web(prefs.session[i]) ? prefs.session[i] : "", Group = i < prefs.sessionGroups.Count ? prefs.sessionGroups[i] : "" });
                 if (tabs.Count == 0) tabs.Add(new(++next));
                 ready = true;
                 if(cover is {} greeting)_=WaitForPaint(greeting);
@@ -287,6 +287,8 @@ sealed partial class Browser : Form
                 if (Find(arg[0]) is Tab src && Find(arg[1]) is Tab dst)
                 {
                     int index = tabs.IndexOf(dst);
+                    // Dropping a tab onto a grouped tab puts it into that group, so groups stay in one piece.
+                    src.Group = dst.Group;
                     tabs.Remove(src); tabs.Insert(index, src); Sync(); Dirty();
                 }
                 break;
@@ -307,6 +309,7 @@ sealed partial class Browser : Form
             case "quit": Close(); break;
             case "full": Fullscreen(!full); break;
             case "focus": selected.View?.Focus(); break;
+            default: TabMenu(action, arg); break;
         }
     }
 
@@ -348,6 +351,7 @@ sealed partial class Browser : Form
     {
         writer.Stop();
         prefs.session = prefs.On("restore") ? tabs.Select(t => t.Url).ToList() : [];
+        prefs.sessionGroups = prefs.On("restore") ? tabs.Select(t => t.Group).ToList() : [];
         prefs.active = tabs.IndexOf(selected);
         if (!full && WindowState != FormWindowState.Minimized)
         {

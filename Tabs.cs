@@ -27,7 +27,7 @@ sealed partial class Browser
         if (Text != title) Text = title;
         Send(new {
             tabs = tabs.Select(t => new { id = t.Id, title = t.Title, url = t.Url, busy = t.Busy,
-                audio = t.Audio, muted = t.Muted, asleep = t.Asleep, parked = t.Parked, keep = t.Keep }),
+                audio = t.Audio, muted = t.Muted, asleep = t.Asleep, parked = t.Parked, keep = t.Keep, group = t.Group }),
             id = selected.Id, back = selected.Back, forward = selected.Forward,
             zoom = selected.Zoom, reopen = closed.Count > 0, focusNew, measure = test && tabRendered != null
         });
@@ -43,13 +43,20 @@ sealed partial class Browser
         if (url == "" && !background) focusNew = true;
     }
 
+    // A hidden tab asks WebView2 to trim its memory right away; the visible one gets the normal level back.
+    static void LowMemory(Tab t, bool low)
+    {
+        try { if (t.View?.CoreWebView2 is { } page) page.MemoryUsageTargetLevel = low ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal; }
+        catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException) { }
+    }
+
     void SelectTab(Tab t)
     {
         focusNew = false;
         if (selected != null && selected != t)
         {
             if (full) Fullscreen(false);
-            if (selected.View != null) selected.View.Hide();
+            if (selected.View != null) { selected.View.Hide(); LowMemory(selected, true); }
             selected.Inactive = DateTime.UtcNow;
         }
         selected = t;
@@ -58,6 +65,7 @@ sealed partial class Browser
         {
             Place();
             if (t.Asleep) { t.View.CoreWebView2?.Resume(); t.Asleep = false; }
+            LowMemory(t, false);
             t.View.Show(); t.View.BringToFront(); cover?.BringToFront(); t.View.Focus();
         }
         else if (t.Url != "")
@@ -195,6 +203,7 @@ sealed partial class Browser
             if(t.Zoom!=1)view.ZoomFactor=t.Zoom;
             page.IsMuted=t.Muted;
             page.Navigate(t.Url);
+            if (selected != t) LowMemory(t, true);
             if (selected == t) view.Focus();
         }
         catch (Exception ex)
@@ -226,6 +235,7 @@ sealed partial class Browser
                 Keys.Control | Keys.J => () => Ui("downloads"),
                 Keys.Control | Keys.Oemcomma => () => Ui("settings"),
                 Keys.Control | Keys.Shift | Keys.G => () => Ui("game"),
+                Keys.Control | Keys.Shift | Keys.Oemcomma => () => Ui("vtabs"),
                 Keys.F11 => () => Fullscreen(!full),
                 Keys.Escape when full => () => Fullscreen(false),
                 Keys.Alt | Keys.Home => () => NewTab(),

@@ -1,0 +1,44 @@
+/* Tab groups: a coloured label in front of the group, a coloured line under (or beside) its tabs. */
+.gchip{flex:none;height:26px;min-width:26px;padding:0 8px 0 9px;gap:7px;margin:0 1px 0 3px;border-radius:9px;
+ font:650 12px/1 Manrope,"Segoe UI",sans-serif;letter-spacing:.01em;color:color-mix(in srgb,var(--g) 62%,white);
+ background:color-mix(in srgb,var(--g) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 30%,transparent);app-region:no-drag}
+.gchip:hover:not(:disabled){color:white;background:color-mix(in srgb,var(--g) 25%,transparent)}
+.gchip i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 8px color-mix(in srgb,var(--g) 70%,transparent)}
+.gchip span{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gchip span:empty{display:none}
+.gchip b{font-weight:750;opacity:.85}
+.gchip svg{width:13px;height:13px;stroke-width:2.2;transition:transform .2s var(--ease)}
+.gchip[aria-expanded=false] svg{transform:rotate(-90deg)}
+#tabs .tab.grouped{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--g) 80%,transparent)}
+#tabs .tab.grouped.selected{box-shadow:inset 0 0 0 1px #ffffff0d,inset 0 -2px 0 var(--g)}
+#tabs .tab.gfold{display:none!important}
+.iconTabs .gchip span,.iconTabs .gchip svg{display:none}
+.game .gchip{border-radius:8px 2px}
+
+.vtabs #tabs .gchip{width:auto;height:30px;margin:7px 0 1px;padding:0 9px 0 11px;justify-content:flex-start}
+.vtabs #tabs .gchip svg{margin-left:auto}
+.vtabs #tabs .tab.grouped{margin-left:12px;box-shadow:-8px 0 0 -6px var(--g)}
+.vtabs #tabs .tab.grouped.selected{box-shadow:inset 0 0 0 1px #ffffff0d,-8px 0 0 -6px var(--g)}
+.vtabs.vfold #tabs .gchip{justify-content:center;padding:0;height:22px;margin:5px 4px 1px}
+.vtabs.vfold #tabs .gchip :is(span,svg,b){display:none}
+.vtabs.vfold #tabs .tab.grouped{margin-left:0}
+
+/* Context menu, in the look of the engine list and the drawer. */
+#ctx{position:fixed;z-index:30;min-width:236px;max-width:300px;padding:6px;border-radius:14px;
+ background:color-mix(in srgb,var(--bar) 94%,black);border:1px solid var(--line);box-shadow:0 16px 44px #0009,inset 0 1px 0 #ffffff08}
+#ctx .row{min-height:34px;height:34px;padding:0 10px;gap:11px;font-size:13px;border-radius:9px;color:#d6dde8}
+#ctx .row svg{width:17px;height:17px;color:var(--dim)}
+#ctx .row:hover:not(:disabled),#ctx .row:focus-visible{background:var(--sel);color:white;outline:0}
+#ctx .row:hover:not(:disabled) svg{color:var(--accent)}
+#ctx .row small{color:#7f8a99;font-size:11.5px}
+#ctx hr{margin:5px 6px;border-color:var(--line)}
+#ctx .dot{flex:none;width:10px;height:10px;margin:0 4px 0 3px;border-radius:50%;background:var(--g);box-shadow:0 0 8px color-mix(in srgb,var(--g) 60%,transparent)}
+#ctx .gname{margin:4px 0 10px;height:38px;user-select:text}
+.gcolors{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;padding:0 2px 4px}
+.gcolors button{height:22px;min-width:0;padding:0;border-radius:50%;background:var(--g);box-shadow:inset 0 0 0 1px #0004}
+.gcolors button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--g)}
+.game #ctx{border-radius:12px 3px;border-color:var(--edge)}
+#still{position:fixed;z-index:1;pointer-events:none;object-fit:fill}
+/* Picked tabs (Ctrl/Shift+click). */
+#tabs .tab.picked{color:white;background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+#ctx .ctxhead{padding:7px 10px 6px;font:700 11.5px Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}

@@ -45,7 +45,7 @@ const defaults={
  widget:"time",clockSkin:"theme",clockAnim:"rise",focusMinutes:25,note:"",zone:"Europe/Moscow",tileForm:"soft",
  clockType:"glass",clockSize:100,clockAlpha:52,clockDate:true,seconds:false,
  tileSize:56,labels:false,logo:true,opacity:60,glow:55,align:"center",shape:"soft",font:"manrope",hour12:false,eco:false,
- remember:true,restore:false,sleep:5,bookmarks:[],
+ remember:true,restore:false,sleep:5,bookmarks:[],vtabs:false,vtabsWide:true,tabGroups:{},
  tiles:[["YouTube","https://www.youtube.com/"],["VK","https://vk.com/"],["Telegram","https://web.telegram.org/"],["GitHub","https://github.com/"],["Яндекс","https://ya.ru/"]].map(([title,url])=>({title,url}))
 };
 let p=structuredClone(defaults), state={}, tab={}, visits=[], panel="", timer, dragId, prevId, editing=-1, wallpaper=false;
@@ -77,11 +77,17 @@ function layout(){
  if(layoutFrame)return;
  layoutFrame=requestAnimationFrame(()=>{
   layoutFrame=0;
-  const drawer=$("#panel").getBoundingClientRect();
-  const dims=[Math.round($("header").getBoundingClientRect().left),$("header").offsetHeight,
-   drawer.width?Math.max(0,Math.round(innerWidth-drawer.left)):0];
+  // Resizing a heavy site every frame makes panel animations stutter. The page gets one size per move:
+  // the final size first when panels open (they slide into the freed space), and only after the
+  // slide when they close (the page then takes the space once).
+  const header=$("header"),vars=getComputedStyle(header),drawer=$("#panel");
+  const finalLeft=Math.round(parseFloat(vars.getPropertyValue("--rail"))+(parseFloat(vars.getPropertyValue("--vcol"))||0));
+  const moving=header.getAnimations().length>0;
+  const sent=lastLayout?lastLayout.split(",").map(Number):[0,0,0];
+  const left=moving&&finalLeft<sent[0]?sent[0]:finalLeft;
+  // The drawer keeps its width while it slides out and is hidden only at the end.
+  const dims=[left,header.offsetHeight,drawer.hidden?0:drawer.offsetWidth];
   if(String(dims)!==lastLayout){lastLayout=String(dims);send("layout",dims)}
-  if(tab.url&&performance.now()<layoutUntil)layout();
  });
 }
 function save(){send("options",p)}
@@ -153,14 +159,16 @@ function redraw(){
    b.ondragstart=e=>{dragId=t.id;e.dataTransfer.setData("text/plain",String(t.id))};
    b.ondragend=()=>dragId=null;
    b.ondragover=e=>e.preventDefault();
-   b.ondrop=e=>{e.preventDefault();if(dragId)send("move",[dragId,t.id])};
+   b.ondrop=e=>{e.preventDefault();if(dragId)dropTabs(dragId,t.id)};
    b.onauxclick=e=>{if(e.button===1)send("close",t.id)};
+   b.oncontextmenu=e=>{e.preventDefault();tabMenu(t.id,e.clientX,e.clientY)};
    b.ondblclick=e=>{if(e.button===0&&!e.target.closest("button")){e.preventDefault();send("close",t.id)}};
    b.setAttribute("role","tab");b.tabIndex=0;
    b.onkeydown=e=>{if(e.target===b&&e.key==="Enter")send("select",t.id)};
    b.onclick=e=>{
     if(e.target.closest("button"))send(e.target.closest("button").dataset.act,t.id);
-    else if(e.detail<2){show("");if(t.id!==state.id)send("select",t.id)}
+    else if(e.ctrlKey||e.shiftKey)pickTab(t.id,e.shiftKey);
+    else if(e.detail<2){clearPicks();show("");if(t.id!==state.id)send("select",t.id)}
    };
   }
   if(b!==list.children[i])list.insertBefore(b,list.children[i]||null);
@@ -177,15 +185,16 @@ function redraw(){
   if(b.title!==hint)b.title=hint;
   const glyph=t.busy?'<i class="spin">'+icon("refresh")+'</i>':t.url?(icons.get(t.id)||siteGlyph(t)):logo;
   const audio=t.audio||t.muted?'<button data-act="mute" title="Звук вкладки">'+icon(t.muted?"mute":"audio")+'</button>':"";
-  const html=glyph+'<span>'+esc(title)+'</span>'+audio;
+  const html=glyph+'<span>'+esc(title)+'</span>'+audio+'<button class="tabClose" data-act="close" title="Закрыть вкладку · Ctrl+W">'+icon("x")+'</button>';
   if(b.markup!==html){b.innerHTML=html;b.markup=html}
  }
+ decorateGroups();
  if(prevId!==tab.id){
   if(panel)show("");
   if(!tab.url)clock(true);
   if(state.tabs.length>3)requestAnimationFrame(()=>{
    const current=$("#tab"+tab.id);
-   if(current && list.scrollWidth>list.clientWidth)current.scrollIntoView({block:"nearest",inline:"nearest"});
+   if(current && (list.scrollWidth>list.clientWidth||list.scrollHeight>list.clientHeight))current.scrollIntoView({block:"nearest",inline:"nearest"});
   });
   address.blur();search.value="";prevId=tab.id;
  }
@@ -297,6 +306,8 @@ function action(cmd){
  case "game":switchMode(!p.game);return;
  case "pickWallpaper":case "resetWallpaper":send(cmd);return;
  case "sidebar":p.sidebar=!p.sidebar;appearance();save();return;
+ case "vtabs":p.vtabs=!p.vtabs;appearance();save();if(panel==="theme")renderStyle();return;
+ case "vfold":p.vtabsWide=p.vtabsWide===false;appearance();save();return;
  case "bookmark":bookmark();return;
  case "home":show("");if(tab.url)send("new");else search.focus();return;
  case "saveTile":{

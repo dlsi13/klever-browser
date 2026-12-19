@@ -59,6 +59,7 @@ sealed class Tab(int id)
     public bool Parked, Keep, SafeGet, CanDrop;
     public int ScrollY;
     public string RestoreUrl = "";
+    public string Group = "";
     public double Zoom = 1;
     public DateTime Inactive = DateTime.UtcNow;
 }
@@ -74,6 +75,8 @@ sealed class Prefs
     public List<Visit> history { get; set; } = [];
     public List<DownloadItem> transfers { get; set; } = [];
     public List<string> session { get; set; } = [];
+    // Tab group id for each session entry, same order; names and colours live in the UI options.
+    public List<string> sessionGroups { get; set; } = [];
     public int active { get; set; }
     public bool maximized { get; set; }
     public int width { get; set; }

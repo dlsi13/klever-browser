@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 
 namespace Klever;
@@ -178,7 +179,92 @@ sealed partial class Browser
             await Js("document.querySelector('#panelClose').click();document.querySelector('#addTab').click()");
             await Wait(()=>tabs.Count==2);
             await Task.Delay(180);
-            if(await Js("!!document.querySelector('.tab [data-act=close]')")!="false")throw new Exception("Close button");
+            if(await Js("!!document.querySelector('#strip .tab [data-act=close]')")!="true")throw new Exception("Close button");
+            await Js("document.querySelector('#strip [data-go=vtabs]').click()");
+            await Task.Delay(320);
+            if(await Js("!!document.querySelector('#vcol #tabs .tab [data-act=close]')")!="true")throw new Exception("Vertical tabs");
+            await Preview("vtabs");
+            if(await Js("document.querySelector('header').getBoundingClientRect().left>200")!="true")throw new Exception("Page beside vertical tabs");
+            // A sliding panel must resize the page once, not on every animation frame.
+            await Js("window.layoutSends=[];const post=chrome.webview.postMessage.bind(chrome.webview);chrome.webview.postMessage=m=>{if(m.cmd==='layout')layoutSends.push(m.arg[0]);post(m)}");
+            await Js("document.querySelector('#vcol [data-go=vfold]').click()");
+            await Task.Delay(420);
+            if(await Js("document.querySelector('#vcol').getBoundingClientRect().width<80")!="true")throw new Exception("Folded vertical tabs");
+            string sends=await Js("JSON.stringify(layoutSends)");
+            log.Add("Layout while folding: "+sends);
+            if(sends.Count(c=>c==',')>1)throw new Exception("Page resized during the slide: "+sends);
+            await Preview("vtabs-folded");
+            await Js("document.querySelector('#vcol [data-go=vfold]').click();document.querySelector('#vcol [data-go=vtabs]').click()");
+            await Task.Delay(320);
+            if(await Js("!!document.querySelector('#strip #tabs .tab [data-act=close]')")!="true")throw new Exception("Tabs back on top");
+            log.Add("Vertical tabs OK");
+            // Right-click menu and tab groups: duplicate, group, fold, close the group.
+            const string rightClick="dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:160,clientY:24}))";
+            await Js("document.querySelector('.tab.selected')."+rightClick);
+            await Js("document.querySelector('#ctx [data-tab=duplicate]').click()");
+            await Wait(()=>tabs.Count==3);
+            await Js("document.querySelector('.tab.selected')."+rightClick);
+            await Js("document.querySelector('#ctx [data-tab=groupNew]').click()");
+            await Wait(()=>tabs.Count(t=>t.Group!="")==1);
+            await Task.Delay(250);
+            await Js("const n=document.querySelector('#ctx .gname');n.value='Работа';n.dispatchEvent(new Event('input',{bubbles:true}))");
+            await Preview("group-menu");
+            await Js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+            await Task.Delay(200);
+            if(await Js("document.querySelector('#tabs .gchip span').textContent==='Работа'&&document.querySelectorAll('#tabs .tab.grouped').length===1&&document.querySelector('#ctx').hidden")!="true")
+                throw new Exception("Tab group label");
+            await Preview("groups");
+            await Js("document.querySelector('#tabs .gchip').click()");
+            if(await Js("document.querySelector('#tabs .gchip').getAttribute('aria-expanded')")!="\"false\"")throw new Exception("Fold tab group");
+            await Js("document.querySelector('#tabs .gchip')."+rightClick);
+            await Js("document.querySelector('#ctx [data-group=groupClose]').click()");
+            await Wait(()=>tabs.Count==2);
+            if(await Js("!document.querySelector('#tabs .gchip')")!="true")throw new Exception("Closed tab group");
+            log.Add("Tab menu and groups OK");
+            // Over a site the menu must stay visible: the page is swapped for its picture while the menu is open.
+            Navigate(selected,"https://perf.test/menu");
+            for(int j=0;j<100&&(selected.Busy||!selected.Title.Contains("Test"));j++)await Task.Delay(60);
+            await Task.Delay(300);
+            await Js("document.querySelector('.tab.selected')."+rightClick);
+            for(int j=0;j<40&&selected.View!.Visible;j++)await Task.Delay(50);
+            if(selected.View!.Visible||await Js("!document.querySelector('#still').hidden&&!document.querySelector('#ctx').hidden")!="true")
+                throw new Exception("Menu over a site");
+            await Preview("menu-over-page");
+            await Js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+            for(int j=0;j<40&&!selected.View!.Visible;j++)await Task.Delay(50);
+            if(!selected.View!.Visible)throw new Exception("Page back after menu");
+            log.Add("Menu over a site OK");
+            // Ctrl+click picks a second tab; the menu then groups both, Escape clears the pick.
+            await Js("document.querySelector('.tab:not(.selected)').dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:true,detail:1}))");
+            if(await Js("document.querySelectorAll('#tabs .tab.picked').length")!="2")throw new Exception("Pick tabs");
+            await Js("document.querySelector('.tab.picked')."+rightClick);
+            await Js("document.querySelector('#ctx [data-many=groupNew]').click()");
+            await Wait(()=>tabs.All(t=>t.Group!="")&&tabs[0].Group==tabs[1].Group);
+            await Task.Delay(200);
+            if(await Js("document.querySelectorAll('#tabs .gchip').length===1&&!document.querySelector('#tabs .tab.picked')")!="true")throw new Exception("Group picked tabs");
+            await Preview("picked-group");
+            await Js("document.querySelector('#tabs .gchip')."+rightClick);
+            await Js("document.querySelector('#ctx [data-group=groupUngroup]').click()");
+            await Wait(()=>tabs.All(t=>t.Group==""));
+            log.Add("Picked tabs OK");
+            // New tab latency: ms from a click on "+" to the tab list arriving from C#, then to a painted frame.
+            // A drag region full of tabs and buttons once stalled the window: up to 375 ms in the column, ~100 ms on top.
+            const string clicker = "window.__r=null;(async()=>{const r=[];for(let i=0;i<8;i++){const before=state.tabs.length;let arrived=0;const hear=e=>{if(!arrived&&e.data.tabs&&e.data.tabs.length>before)arrived=performance.now()};chrome.webview.addEventListener('message',hear);const t0=performance.now();document.querySelector('#addTab').click();await new Promise(res=>{const tick=()=>state.tabs.length>before?requestAnimationFrame(()=>requestAnimationFrame(res)):requestAnimationFrame(tick);tick()});chrome.webview.removeEventListener('message',hear);r.push([Math.round(arrived-t0),Math.round(performance.now()-t0)]);await new Promise(res=>setTimeout(res,150));}window.__r=JSON.stringify(r)})();0";
+            async Task<int> Clicks(string label){
+                SelectTab(tabs[1]);await Task.Delay(400);
+                await Js(clicker);
+                for(int j=0;j<100&&await Js("window.__r")=="null";j++)await Task.Delay(50);
+                var pairs=JsonSerializer.Deserialize<string>(await Js("window.__r"))!;
+                log.Add("New tab "+label+" [reply, painted] ms: "+pairs);
+                while(tabs.Count>2)CloseTab(tabs[^1]);
+                await Task.Delay(300);
+                return JsonSerializer.Deserialize<int[][]>(pairs)!.Max(x=>x[0]);
+            }
+            int slowestTop=await Clicks("top");
+            await Js("document.querySelector('#strip [data-go=vtabs]').click()");await Task.Delay(400);
+            int slowest=await Clicks("column");
+            await Js("document.querySelector('#vcol [data-go=vtabs]').click()");await Task.Delay(400);
+            if(Math.Max(slowest,slowestTop)>200)throw new Exception("New tab reply took "+slowestTop+" ms on top, "+slowest+" ms in the column");
             await Js("document.querySelector('.tab.selected').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,button:0}))");
             await Wait(()=>tabs.Count==1);
             log.Add("Sidebar add / remove and double click OK");

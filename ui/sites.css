@@ -27,7 +27,7 @@
 .tab.dormant>:first-child{opacity:.55}
 .tab.dormant:after{content:"";position:absolute;right:4px;top:4px;background:var(--accent);width:5px;height:5px;border-radius:50%}
 .iconTabs #tabs .tab{flex:none;min-width:0;width:46px;justify-content:center;gap:4px;padding:0;cursor:pointer}
-.iconTabs #tabs .tab:has(button){width:66px}
+.iconTabs #tabs .tab:has([data-act=mute]){width:66px}
 .iconTabs #tabs .tab>span{display:none}
 .iconTabs #tabs .tab>svg,.iconTabs #tabs .tab>img{width:19px;height:19px}
 .iconTabs #tabs .tab>.spin{display:flex}
