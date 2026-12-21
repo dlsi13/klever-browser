@@ -40,3 +40,12 @@
 !/ui/Manrope.ttf
 !/ui/OFL.txt
 !/ui/clover.ico
+
+!/macos/
+/macos/*
+!/macos/*.swift
+!/macos/*.sh
+!/macos/*.py
+!/macos/*.js
+!/macos/*.css
+!/macos/*.plist

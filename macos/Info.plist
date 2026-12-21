@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleDisplayName</key><string>Клевер</string>
+<key>CFBundleName</key><string>Клевер</string>
+<key>CFBundleExecutable</key><string>Klever</string>
+<key>CFBundleIdentifier</key><string>local.klever.browser.mac</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>CFBundleIconFile</key><string>Clover</string>
+<key>CFBundleDevelopmentRegion</key><string>ru</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
+<key>NSCameraUsageDescription</key><string>Камера для видеозвонков на сайтах с вашего разрешения.</string>
+<key>NSMicrophoneUsageDescription</key><string>Микрофон для звонков на сайтах с вашего разрешения.</string>
+</dict></plist>

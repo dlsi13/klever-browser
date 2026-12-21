@@ -1,0 +1,44 @@
+body { -webkit-user-select:none; font-family:Manrope,system-ui,sans-serif }
+input,textarea,pre { -webkit-user-select:text }
+button,input[type=checkbox],select { -webkit-appearance:none }
+#strip { padding:0 10px 0 12px }
+/* Game and custom shapes feed an !important radius in design.css. Override
+   the shape variables locally so that optional animated outlines stay round too. */
+#windowKeys {
+ --button-radius:50%; --button-corner:round;
+ --diameter:13px; order:-1; flex:none; border:0; padding:0;
+ gap:calc(21px - var(--diameter)); margin:0 14px 0 0;
+}
+.compact #windowKeys { --diameter:12px }
+#strip #windowKeys button.sys {
+ position:relative; flex:none; min-width:var(--diameter);
+ width:var(--diameter); height:var(--diameter); padding:0;
+ border-radius:var(--button-radius); corner-shape:var(--button-corner);
+ color:#12121e; background:var(--light);
+}
+/* Expand the clickable area without overlapping adjacent controls. */
+#windowKeys button.sys::before { content:""; position:absolute; inset:-4px }
+#windowKeys .sys[data-go=quit] {order:-1; --light:#ff6059}
+#windowKeys .sys[data-go=min] {--light:#ffbd44}
+#windowKeys .sys[data-go=max] {--light:#28c840}
+#windowKeys .sys svg {width:11px; height:11px; opacity:0}
+#windowKeys:is(:hover,:focus-within) .sys svg {opacity:.8}
+#windowKeys .sys:focus-visible {outline:2px solid white; outline-offset:2px}
+#windowKeys .sys:hover {filter:brightness(1.08)}
+#drag {min-width:48px}
+body:not(.web) #toast { z-index:50 }
+#panel pre { white-space:pre-wrap; overflow-wrap:anywhere }
+
+/* Match the face in the picker to the home widget. "Theme" follows the
+   contrast-adjusted accent, whereas a fixed skin survives theme changes. */
+body #clock, #panel .clocks, #panel .weekDemo {
+ --alpha:var(--widget-alpha,.52); --face:rgba(7,18,35,var(--alpha));
+}
+body[data-skin=theme] :is(#clock,.clocks) .watch time { color:var(--accent) }
+body:not([data-skin=theme]) :is(#clock,.weekDemo) .week { --onFill:#07111d }
+body:not([data-skin=theme]) .focusDemo {
+ --grad:linear-gradient(125deg,var(--wa),var(--wb)); --onFill:#07111d; color:var(--wa);
+}
+/* Fit the second city, seconds, AM/PM and the weekday inside the clock face.
+   The original narrow-window rules can still collapse the date. */
+#clock .watch.world { width:max-content; max-width:none }
